@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ==============================================================================
-#  JXE BR RANK GLORY — Master Web System & Core Automation
-#  Brand: JXE | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
+#  MAHIR BR RANK GLORY — Master Web System & Core Automation
+#  Brand: MAHIR | Mode: Battle Royale (BR Rank Glory) | Architecture: AIOHTTP Web
 # ==============================================================================
 
 import asyncio
@@ -93,7 +93,7 @@ os.makedirs(TEMPLATES_DIR, exist_ok=True)
 os.makedirs(ASSETS_DIR, exist_ok=True)
 
 TOKEN_CACHE_TTL = 21600
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "JXE")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "MAHIR")
 
 # Battle Royale Configuration (Strictly BR Mode)
 BR_MODE_ID = 1
@@ -179,19 +179,19 @@ def print_colored(text: str, color: str = Colors.WHITE):
 
 
 def print_success(text: str):
-    print_colored(f"[JXE OK] {text}", Colors.GREEN)
+    print_colored(f"[MAHIR OK] {text}", Colors.GREEN)
 
 
 def print_error(text: str):
-    print_colored(f"[JXE ERR] {text}", Colors.RED)
+    print_colored(f"[MAHIR ERR] {text}", Colors.RED)
 
 
 def print_warning(text: str):
-    print_colored(f"[JXE WARN] {text}", Colors.YELLOW)
+    print_colored(f"[MAHIR WARN] {text}", Colors.YELLOW)
 
 
 def print_info(text: str):
-    print_colored(f"[JXE INFO] {text}", Colors.CYAN)
+    print_colored(f"[MAHIR INFO] {text}", Colors.CYAN)
 
 
 # ==================== BOT STATE ====================
@@ -231,7 +231,7 @@ class BotState:
                 self.logs = self.logs[-600:]
             lvl = (level or "info").lower()
             color = Colors.CYAN if lvl == "info" else (Colors.GREEN if lvl in ("success", "ok") else (Colors.RED if lvl == "error" else Colors.YELLOW))
-            print_colored(f"[{t}] [JXE-{lvl.upper()}] {msg}", color)
+            print_colored(f"[{t}] [MAHIR-{lvl.upper()}] {msg}", color)
         except Exception:
             pass
 
@@ -453,7 +453,7 @@ def load_users() -> dict:
     try:
         with open(USERS_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
-            # Ensure admin account is synced with ADMIN_PASSWORD ("JXE")
+            # Ensure admin account is synced with ADMIN_PASSWORD ("MAHIR")
             admin_pwd_hash = hashlib.sha256(ADMIN_PASSWORD.encode()).hexdigest()
             if "admin" not in data or data.get("admin", {}).get("password") != admin_pwd_hash:
                 data["admin"] = {
@@ -477,8 +477,8 @@ def save_users(users: dict):
 def load_coupons() -> dict:
     if not os.path.exists(COUPONS_FILE):
         default_coupons = {
-            "JXE-PRO-GLORY": {"credits": 500, "created": time.time(), "used_by": None},
-            "JXE-WELCOME": {"credits": 50, "created": time.time(), "used_by": None},
+            "MAHIR-PRO-GLORY": {"credits": 500, "created": time.time(), "used_by": None},
+            "MAHIR-WELCOME": {"credits": 50, "created": time.time(), "used_by": None},
         }
         save_coupons(default_coupons)
         return default_coupons
@@ -1064,7 +1064,7 @@ async def send_keep_alive(region="BD") -> bytes:
         return bytes.fromhex("0219")
 
 
-# ==================== JXE BR RANK SQUAD PACKETS ====================
+# ==================== MAHIR BR RANK SQUAD PACKETS ====================
 _BRR_14_1 = "08FBA33B0522052002041B0222220007000C00010004000547E265AE1080779546762514110104076fa2e8770e748c3f6a68ed75000000ff08080500cacfa16d"
 _BRR_14_3 = "0107090a0b120f19202729"
 _BRR_14_7 = "1002"
@@ -1913,7 +1913,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
             bot_state.log(f"[TEAM {group_id}] {uid_str} is Squad Leader! Creating BR squad...", "success")
             await asyncio.sleep(TEAM_READY_DELAY)
 
-            # Send JXE BR Ranked Create Team Packet
+            # Send MAHIR BR Ranked Create Team Packet
             pkt = JXE_create_team(key, iv, region=region)
             if not writer.is_closing():
                 writer.write(pkt)
@@ -2213,7 +2213,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
         bot_state.log(s, "info")
 
     try:
-        _prog(f"[JXE GENERATOR] Initializing Active Guest Generation ({count} bots, Region: {region})...")
+        _prog(f"[MAHIR GENERATOR] Initializing Active Guest Generation ({count} bots, Region: {region})...")
         bot_state.create_meta["step"] = 2
         bot_state.create_meta["stage_text"] = f"Generating accounts · 0 of {count}"
         loop = asyncio.get_running_loop()
@@ -2338,7 +2338,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             _prog(f"   [OK] Bot worker {i+1}/{len(accounts)} active (UID: {a['uid']})")
 
         bot_state.create_meta["stage_text"] = f"Group ready · {len(accounts)}/{count} bots live!"
-        _prog(f"[READY] All {len(accounts)} JXE BR Rank Glory bots active & matchmaking!")
+        _prog(f"[READY] All {len(accounts)} MAHIR BR Rank Glory bots active & matchmaking!")
         return accounts
 
     except Exception as e:
@@ -2355,7 +2355,7 @@ async def serve_index(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>JXE CONTROL CENTER</h1><p>index.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>MAHIR CONTROL CENTER</h1><p>index.html not found</p>", content_type="text/html")
 
 
 async def serve_dashboard(request):
@@ -2363,7 +2363,7 @@ async def serve_dashboard(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>JXE GLORY DASHBOARD</h1><p>dashboard.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>MAHIR GLORY DASHBOARD</h1><p>dashboard.html not found</p>", content_type="text/html")
 
 
 async def serve_login(request):
@@ -2371,7 +2371,7 @@ async def serve_login(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>JXE GLORY LOGIN</h1><p>login.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>MAHIR GLORY LOGIN</h1><p>login.html not found</p>", content_type="text/html")
 
 
 async def serve_admin(request):
@@ -2379,11 +2379,11 @@ async def serve_admin(request):
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return aiohttp.web.Response(text=f.read(), content_type="text/html")
-    return aiohttp.web.Response(text="<h1>JXE GLORY ADMIN</h1><p>admin.html not found</p>", content_type="text/html")
+    return aiohttp.web.Response(text="<h1>MAHIR GLORY ADMIN</h1><p>admin.html not found</p>", content_type="text/html")
 
 
 async def api_ping(request):
-    return aiohttp.web.json_response({"pong": True, "app": "JXE BR RANK GLORY", "version": "OB55"})
+    return aiohttp.web.json_response({"pong": True, "app": "MAHIR BR RANK GLORY", "version": "OB55"})
 
 
 def _resolve_weekly_baseline(ch: dict, cur_t: int, cur_w: int) -> int:
@@ -2551,8 +2551,8 @@ async def api_create_team(request):
         if bot_state.creating:
             return aiohttp.web.json_response({"ok": False, "error": "Creation already in progress"})
         count = max(1, min(4, count))
-        asyncio.create_task(create_four_accounts(region, clan_id, count, "JXE"))
-        return aiohttp.web.json_response({"ok": True, "msg": f"Creating {count} JXE bots for {region}..."})
+        asyncio.create_task(create_four_accounts(region, clan_id, count, "MAHIR"))
+        return aiohttp.web.json_response({"ok": True, "msg": f"Creating {count} MAHIR bots for {region}..."})
     except Exception as e:
         return aiohttp.web.json_response({"ok": False, "error": str(e)})
 
@@ -3550,7 +3550,7 @@ async def api_admin_create_coupon(request):
     codes = []
     now_t = time.time()
     for _ in range(count):
-        code = "JXE-" + secrets.token_hex(4).upper()
+        code = "MAHIR-" + secrets.token_hex(4).upper()
         coupons[code] = {"credits": credits, "created": now_t, "used_by": None}
         codes.append(code)
     save_coupons(coupons)
@@ -3895,7 +3895,7 @@ async def main():
     site = aiohttp.web.TCPSite(runner, WEB_HOST, WEB_PORT)
     await site.start()
 
-    print_success(f"JXE BR Rank Glory Web Server Online -> http://localhost:{WEB_PORT}")
+    print_success(f"MAHIR BR Rank Glory Web Server Online -> http://localhost:{WEB_PORT}")
     print_info(f"User Portal      : http://localhost:{WEB_PORT}/")
     print_info(f"Guild Dashboard  : http://localhost:{WEB_PORT}/dashboard")
     print_info(f"Live Console     : http://localhost:{WEB_PORT}/index")
@@ -3986,4 +3986,4 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
-        print_warning("JXE Web System stopped.")
+        print_warning("MAHIR Web System stopped.")
