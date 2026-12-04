@@ -62,8 +62,8 @@ from Crypto.Util.Padding import pad, unpad
 import httpx
 from protobuf_decoder.protobuf_decoder import Parser
 
-import JXEFF_pb2
-import JXETeam_pb2
+import MAHIR_X
+import MAHIR_XT
 import thunderFF_pb2
 import StartMatch_pb2
 import reqClan_pb2
@@ -1071,7 +1071,7 @@ _BRR_14_7 = "1002"
 _BRR_14_11 = "0362625351"
 
 
-def _JXE_br_prefix(region="BD") -> str:
+def _MAHIR_br_prefix(region="BD") -> str:
     reg = str(region or "BD").upper()
     if reg == "IND":
         return "0514"
@@ -1080,7 +1080,7 @@ def _JXE_br_prefix(region="BD") -> str:
     return "0515"
 
 
-def JXE_create_team(key: bytes, iv: bytes, game_version="1.132.21", region="BD") -> bytes:
+def MAHIR_create_team(key: bytes, iv: bytes, game_version="1.132.21", region="BD") -> bytes:
     """Create a BR Ranked squad room."""
     reg = str(region or "BD").upper()
     fields = {
@@ -1105,10 +1105,10 @@ def JXE_create_team(key: bytes, iv: bytes, game_version="1.132.21", region="BD")
                  {1: 29, 2: 204}, {1: 22, 2: 120}, {1: 14, 2: 175}, {1: 21}],
         }
     }
-    return create_packet(create_proto(fields).hex(), _JXE_br_prefix(reg), key, iv)
+    return create_packet(create_proto(fields).hex(), _MAHIR_br_prefix(reg), key, iv)
 
 
-def JXE_join_match(account_id: int, group_id: str, key: bytes, iv: bytes, region="BD", game_version="1.132.21") -> bytes:
+def MAHIR_join_match(account_id: int, group_id: str, key: bytes, iv: bytes, region="BD", game_version="1.132.21") -> bytes:
     """BR Ranked - join match room packet."""
     reg = str(region or "BD").upper()
     fields = {
@@ -1126,17 +1126,17 @@ def JXE_join_match(account_id: int, group_id: str, key: bytes, iv: bytes, region
             24: "https://dl-sg-production.freefiremobile.com/", 27: {1: 2, 2: 4}
         }
     }
-    return create_packet(create_proto(fields).hex(), _JXE_br_prefix(reg), key, iv)
+    return create_packet(create_proto(fields).hex(), _MAHIR_br_prefix(reg), key, iv)
 
 
-def JXE_start_match(account_id: int, key: bytes, iv: bytes, region="BD") -> bytes:
+def MAHIR_start_match(account_id: int, key: bytes, iv: bytes, region="BD") -> bytes:
     """BR Ranked - leader starts matchmaking."""
     reg = str(region or "BD").upper()
     fields = {1: 9, 2: {1: int(account_id), 7: {1: "IDC3", 2: 410, 3: reg}}}
-    return create_packet(create_proto(fields).hex(), _JXE_br_prefix(reg), key, iv)
+    return create_packet(create_proto(fields).hex(), _MAHIR_br_prefix(reg), key, iv)
 
 
-def JXE_get_team(account_id: int, key: bytes, iv: bytes) -> bytes:
+def MAHIR_get_team(account_id: int, key: bytes, iv: bytes) -> bytes:
     """BR Ranked - refresh squad state."""
     return create_packet(create_proto({1: 72, 2: {1: int(account_id)}}).hex(), "0515", key, iv)
 
@@ -1144,19 +1144,19 @@ def JXE_get_team(account_id: int, key: bytes, iv: bytes) -> bytes:
 def invite_player_in_team(target_uid: int, key: bytes, iv: bytes, region="BD") -> bytes:
     reg = str(region or "BD").upper()
     fields = {1: 2, 2: {1: int(target_uid), 3: {1: "IDC1", 2: 500, 3: reg}}}
-    return create_packet(create_proto(fields).hex(), _JXE_br_prefix(reg), key, iv)
+    return create_packet(create_proto(fields).hex(), _MAHIR_br_prefix(reg), key, iv)
 
 
 def accept_team_invite(target_uid: int, group_id: str, key: bytes, iv: bytes, region="BD") -> bytes:
     reg = str(region or "BD").upper()
     fields = {1: 3, 2: {1: int(target_uid), 2: str(group_id), 3: {1: "IDC1", 2: 500, 3: reg}}}
-    return create_packet(create_proto(fields).hex(), _JXE_br_prefix(reg), key, iv)
+    return create_packet(create_proto(fields).hex(), _MAHIR_br_prefix(reg), key, iv)
 
 
 def ready_for_game(uid: int, key: bytes, iv: bytes, region="BD") -> bytes:
     reg = str(region or "BD").upper()
     fields = {1: 5, 2: {1: int(uid), 2: 1, 3: {1: "IDC1", 2: 500, 3: reg}}}
-    return create_packet(create_proto(fields).hex(), _JXE_br_prefix(reg), key, iv)
+    return create_packet(create_proto(fields).hex(), _MAHIR_br_prefix(reg), key, iv)
 
 
 def team_fresh(account_id: int, key: bytes, iv: bytes) -> bytes:
@@ -1165,7 +1165,7 @@ def team_fresh(account_id: int, key: bytes, iv: bytes) -> bytes:
 
 
 def start_match_team(account_id: int, key: bytes, iv: bytes, region="BD") -> bytes:
-    return JXE_start_match(account_id, key, iv, region)
+    return MAHIR_start_match(account_id, key, iv, region)
 
 
 # ==================== BATTLE ROYALE START PACKET ====================
@@ -1192,7 +1192,7 @@ BR_HEX = (
 async def start_game_battle_royale(region: str, client_version: str, writer: asyncio.StreamWriter, key: bytes, iv: bytes):
     packet = bytes.fromhex(BR_HEX)
     try:
-        proto = JXEFF_pb2.StartMatch()
+        proto = MAHIR_X.StartMatch()
         proto.ParseFromString(packet)
         if hasattr(proto, "main") and hasattr(proto.main, "region_list") and len(proto.main.region_list) > 0:
             proto.main.region_list[0].region = region
@@ -1700,7 +1700,7 @@ async def process_account_uid_pass(uid: str, password: str, region_override: Opt
                                 "uid": str(uid),
                                 "password": password or str(acc.get("password")),
                                 "account_id": str(acc.get("account_id") or uid),
-                                "nickname": acc.get("name") or f"JXE_{str(uid)[-4:]}",
+                                "nickname": acc.get("name") or f"MAHIR_{str(uid)[-4:]}",
                                 "region": (region_override or acc.get("region") or region).upper(),
                                 "level": int(acc.get("level", 2) or 2),
                                 "exp": int(acc.get("exp", 48) or 48),
@@ -1808,7 +1808,7 @@ async def process_account_uid_pass(uid: str, password: str, region_override: Opt
                     return v["data"]
                 return v if v is not None else d
 
-            nickname = _gf(4) or f"JXE_{str(uid)[-4:]}"
+            nickname = _gf(4) or f"MAHIR_{str(uid)[-4:]}"
             level = int(_gf(6, 1) or 1)
             exp = int(_gf(7, 0) or 0)
             likes = int(_gf(8, 0) or 0)
@@ -1859,7 +1859,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
 
     bot_state.register_account(
         uid=uid_str,
-        nickname=account_data.get("nickname", f"JXE_{uid_str[-4:]}"),
+        nickname=account_data.get("nickname", f"MAHIR_{uid_str[-4:]}"),
         region=region,
         level=account_data.get("level", 1),
         exp=account_data.get("exp", 0),
@@ -1914,7 +1914,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
             await asyncio.sleep(TEAM_READY_DELAY)
 
             # Send MAHIR BR Ranked Create Team Packet
-            pkt = JXE_create_team(key, iv, region=region)
+            pkt = MAHIR_create_team(key, iv, region=region)
             if not writer.is_closing():
                 writer.write(pkt)
                 await writer.drain()
@@ -1945,7 +1945,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
                             await writer.drain()
                         await asyncio.sleep(0.15)
                         # Start BR Match
-                        sm = JXE_start_match(int(account_id), key, iv, region=region)
+                        sm = MAHIR_start_match(int(account_id), key, iv, region=region)
                         if not writer.is_closing():
                             writer.write(sm)
                             await writer.drain()
@@ -1978,7 +1978,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
         bot_state.register_writer(uid_str, writer)
         optimize_tcp_socket(writer.get_extra_info("socket"))
 
-        # Send TCP Online startup token packet (identical to JXEFASTGG reference logic)
+        # Send TCP Online startup token packet (identical to MAHIRFASTGG reference logic)
         tcp_online = await build_tcp_startup_packet(
             account_id=account_id,
             token=account_data.get("token") or "",
@@ -2226,7 +2226,8 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
                 region=region,
                 prefix="MAHIR",
                 active_mode=True,
-                callback=_prog
+                callback=_prog,
+                clan_id=str(clan_id),
             )
         )
 
@@ -2285,7 +2286,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
                 "uid": uid_s,
                 "password": str(a["password"]),
                 "account_id": str(a.get("account_id") or uid_s),
-                "nickname": str(a.get("name") or a.get("nickname") or f"JXE_{uid_s[-4:]}"),
+                "nickname": str(a.get("name") or a.get("nickname") or f"MAHIR_{uid_s[-4:]}"),
                 "region": region,
                 "level": int(a.get("level", 2) or 2),
                 "exp": int(a.get("exp", 48) or 48),
@@ -2318,7 +2319,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             acc_id_s = str(a.get("account_id") or uid_s)
             bot_state.register_account(
                 uid=acc_id_s,
-                nickname=str(a.get("name") or a.get("nickname") or f"JXE_{uid_s[-4:]}"),
+                nickname=str(a.get("name") or a.get("nickname") or f"MAHIR_{uid_s[-4:]}"),
                 region=region,
                 level=int(a.get("level", 2) or 2),
                 exp=int(a.get("exp", 48) or 48),
@@ -2859,7 +2860,7 @@ async def api_teams(request):
             bots_live.append({
                 "uid": str(live.get("uid") or gid),
                 "auth_uid": auid,
-                "nickname": live.get("nickname") or a.get("nickname") or f"JXE_{auid[-4:]}",
+                "nickname": live.get("nickname") or a.get("nickname") or f"MAHIR_{auid[-4:]}",
                 "status": st,
                 "is_paused": paused,
                 "active_matches": am,
@@ -3109,7 +3110,7 @@ async def api_squad_info(request):
             account_id = str(a.get("account_id", "")).strip()
             acc_info = bot_state.get_account(auth_uid) or bot_state.get_account(account_id)
             token = acc_info.get("token") or (token_cache.get(auth_uid) or {}).get("token") or a.get("jwt_token") or a.get("token") or ""
-            nickname = acc_info.get("nickname") or a.get("nickname") or f"JXE_{auth_uid[-4:]}"
+            nickname = acc_info.get("nickname") or a.get("nickname") or f"MAHIR_{auth_uid[-4:]}"
             bots.append({
                 "nickname": nickname,
                 "account_id": account_id or auth_uid,
@@ -3934,7 +3935,7 @@ async def main():
                         "uid": uid,
                         "password": pwd,
                         "account_id": str(a.get("account_id") or uid),
-                        "nickname": str(a.get("nickname") or f"JXE_{uid[-4:]}"),
+                        "nickname": str(a.get("nickname") or f"MAHIR_{uid[-4:]}"),
                         "region": reg,
                         "level": int(a.get("level", 2) or 2),
                         "exp": int(a.get("exp", 48) or 48),

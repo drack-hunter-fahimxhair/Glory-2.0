@@ -71,6 +71,7 @@ class Config:
     BRAND = "MAHIR"
     PASSWORD_PREFIX = "MAHIR"
     NICK_PREFIX = "MAHIR"
+    DEFAULT_BIO = "[C][B]WEB : MAHIR.XO.JE [FFD700]TG : MAHIR0208"
 
 
 # Regional IP pools for authentic MajorLogin registration
@@ -307,110 +308,133 @@ def fetch_version_config(region: str = "BD", session: Optional[requests.Session]
     return res
 
 
-_REAL_CLIENT_PROFILE = {
-    8:  "Android OS 10 / API-29 (QQ3A.200805.001/135998ea76)",
-    9:  "Handheld",
-    12: 1666,
-    13: 750,
-    14: "400",
-    15: "ARM64 FP ASIMD AES | 2304 | 8",
-    16: 5602,
-    17: "Adreno (TM) 618",
-    18: "OpenGL ES 3.2 V@415.0 (GIT@29668c6, I386ada412e, 1599643163) (Date:09/09/20)",
-    24: "Handheld",
-    25: "Xiaomi POCO X3",
-    57: "7428b253defc164018c604a1ebbfebdf",
-    60: 107339,
-    61: 98183,
-    62: 2477,
-    63: 673,
-    64: 98311,
-    65: 107339,
-    66: 98311,
-    67: 107339,
-    74: "/data/app/com.dts.freefireth-cXks8_q21Wm61sLpm1Mwkw==/lib/arm64",
-    77: "b8e0cd5e295eee42f5860d3c86e483dd|/data/app/com.dts.freefireth-cXks8_q21Wm61sLpm1Mwkw==/base.apk",
-    90: "Mymensingh",
-    91: "H",
-    94: "KqsHTwUcsotzm7T5wpHoa7zprR/0nb96MPMDflVhet3xaqMVtM9nR8cyff0bn0DL/AqN+M57YFwW+60+kUocBgoAwICMqslgRX9NHghmHqoVcF9O",
-    96: '{"cur_rate":[50,30,60,90,120],"support_etc2":false}',
-    104: 25589,
-    105: 1,
-    106: "https://dl-bs.ggpolarbear.com/live/ABHotUpdates/|https://core-bs.ggpolarbear.com/live/ABHotUpdates/|a4332cb1c1a84e51dd77441e4856ed5a",
-    107: DEFAULT_VERCFG_SIGN,
-}
+# ==================== EncRypTMajoRLoGin ====================
+
+def _build_new_login_fields(
+    open_id: str,
+    access_token: str,
+    version: str,
+    plat_val: str = "4",
+    lang_code: str = "en",
+    region: str = "BD",
+    client_ip: Optional[str] = None,
+    device_id: Optional[str] = None,
+) -> Dict[int, Any]:
+    reg_upper = str(region or "BD").upper()
+    area_city, area_state = random.choice(REGIONAL_AREAS.get(reg_upper, REGIONAL_AREAS["BD"]))
+    if not client_ip or client_ip == "direct":
+        client_ip = random.choice(REGIONAL_IPS.get(reg_upper, REGIONAL_IPS["BD"]))
+    device_id = device_id or f"Google|{uuid.uuid4()}"
+
+    return {
+        3: datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        4: "free fire",
+        5: 1,
+        7: str(version),
+        8: "Android OS 16 / API-36 (BP2A.250605.031.A3/compiler261013194258)",
+        9: "Handheld",
+        11: "CarrierDataNetwork",
+        12: 1666,
+        13: 750,
+        14: "480",
+        15: "ARM64 FP ASIMD AES | 6374 | 8",
+        16: 11260,
+        17: "Adreno (TM) 740",
+        18: "OpenGL ES 3.2 V@0676.76.1 (GIT@bad34dcf83, I1064ae0a1f, 1764326394) (Date:11/28/25)",
+        19: device_id,
+        20: client_ip,
+        21: str(lang_code or "en"),
+        22: str(open_id),
+        23: str(plat_val),
+        24: "Handheld",
+        25: "vivo I2304",
+        26: reg_upper,
+        29: str(access_token),
+        30: 1,
+        42: "4G",
+        57: "7428b253defc164018c604a1ebbfebdf",
+        60: 229191,
+        61: 170899,
+        62: 4497,
+        64: 171027,
+        65: 229191,
+        66: 171027,
+        67: 229191,
+        73: 1,
+        74: "/data/app/~~KEeqZAc3dsLby8ODj4Xslw==/com.dts.freefireth-OEPPcw-9OqLHqnOZuKQnDA==/lib/arm64",
+        76: 1,
+        77: "b8e0cd5e295eee42f5860d3c86e483dd|/data/app/~~KEeqZAc3dsLby8ODj4Xslw==/com.dts.freefireth-OEPPcw-9OqLHqnOZuKQnDA==/base.apk",
+        78: 3,
+        79: 2,
+        81: "64",
+        83: "2019121229",
+        85: 3,
+        86: "OpenGLES2",
+        87: 8191,
+        88: 4,
+        90: area_city,
+        91: area_state,
+        92: 12142,
+        93: "android",
+        94: "KqsHT0RnEYGquWKhXIpyioSXvb6KOchggQl3I7eZjfqukH7JhzbuhigWuBrOXDcEgIPEuHD+dXSXGSDRI5NWgaQ+RpMjegVbtgRbldhho2tx7xYb",
+        95: 111207,
+        96: '{"cur_rate":[90,72,60,120,144],"support_etc2":false}',
+        97: 1,
+        99: str(plat_val),
+        100: str(plat_val),
+        102: bytes.fromhex("42574213000f0a5361"),
+        104: 15556,
+        105: 1,
+        106: "https://dl.ak.freefiremobile.com/live/ABHotUpdates/|https://core-ak.freefiremobile.com/live/ABHotUpdates/|ac2c27398b1d5d95a4b6b6e04fa94066",
+        107: "1.738b29e2ac8351b8",
+    }
+
+
+def encrypt_aes(hex_data: str) -> str:
+    cipher = AES.new(Config.AES_KEY, AES.MODE_CBC, Config.AES_IV)
+    return cipher.encrypt(pad(bytes.fromhex(hex_data), AES.block_size)).hex()
+
+
+async def EncRypTMajoRLoGin(open_id: str, access_token: str, version: str, plat_val: str = "4") -> bytes:
+    fields = _build_new_login_fields(open_id, access_token, version, plat_val=plat_val)
+    proto_bytes = create_proto(fields)
+    encrypted_hex = encrypt_aes(proto_bytes.hex())
+    return bytes.fromhex(encrypted_hex)
+
 
 def build_login_and_data_payloads(
     access_token: str, open_id: str, platform: Any, game_version: str,
     lang_code: str = "en", region: str = "BD", client_ip: Optional[str] = None,
     device_id: Optional[str] = None, device_profile: Optional[Dict[str, Any]] = None
 ) -> Tuple[bytes, bytes]:
-    device_id = device_id or f"Google|{uuid.uuid4()}"
-    plat_str = str(platform)
-    plat_int = int(platform) if str(platform).isdigit() else 4
-    now_str_val = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-
-    reg_upper = region.upper()
-    if not client_ip or client_ip == "direct":
-        ip_pool = REGIONAL_IPS.get(reg_upper, REGIONAL_IPS["BD"])
-        client_ip = random.choice(ip_pool)
-
-    major_login = dict(_REAL_CLIENT_PROFILE)
-    area_city, area_state = random.choice(REGIONAL_AREAS.get(reg_upper, REGIONAL_AREAS["BD"]))
-    major_login[90] = area_city
-    major_login[91] = area_state
-    major_login[107] = _VERCFG_SIGN_CACHE.get(reg_upper, DEFAULT_VERCFG_SIGN)
-    if isinstance(device_profile, dict):
-        if device_profile.get("system_software"): major_login[8] = str(device_profile["system_software"])
-        if device_profile.get("gpu_renderer"): major_login[17] = str(device_profile["gpu_renderer"])
-        if device_profile.get("gpu_version"): major_login[18] = str(device_profile["gpu_version"])
-        if device_profile.get("model"): major_login[25] = str(device_profile["model"])
-    major_login.update({
-        3:   now_str_val,
-        4:   "free fire",
-        5:   1 if plat_str in ("1", "4") else plat_int,
-        7:   str(game_version),
-        11:  "WIFI",
-        19:  device_id,
-        20:  client_ip,
-        21:  lang_code,
-        22:  str(open_id),
-        23:  plat_str,
-        26:  reg_upper,
-        29:  str(access_token),
-        30:  1,
-        42:  "WIFI",
-        73:  2,
-        76:  1,
-        78:  3,
-        79:  2,
-        81:  "64",
-        83:  "2019121229",
-        85:  3,
-        86:  "OpenGLES2",
-        87:  4095,
-        88:  plat_int,
-        92:  random.randint(5000, 9000),
-        93:  "android",
-        95:  111207,
-        97:  1,
-        98:  1,
-        99:  plat_str,
-        100: plat_str,
-        102: _FIELD_102_BYTES,
-    })
+    major_login = _build_new_login_fields(
+        open_id=open_id,
+        access_token=access_token,
+        version=game_version,
+        plat_val=str(platform),
+        lang_code=lang_code,
+        region=region,
+        client_ip=client_ip,
+        device_id=device_id,
+    )
 
     get_login_data = dict(major_login)
     get_login_data[99] = "0"
     get_login_data[103] = 1
 
-    cipher1 = AES.new(Config.AES_KEY, AES.MODE_CBC, Config.AES_IV)
-    enc_ml = cipher1.encrypt(pad(create_proto(major_login), AES.block_size))
-
-    cipher2 = AES.new(Config.AES_KEY, AES.MODE_CBC, Config.AES_IV)
-    enc_ld = cipher2.encrypt(pad(create_proto(get_login_data), AES.block_size))
-
+    enc_ml = bytes.fromhex(encrypt_aes(create_proto(major_login).hex()))
+    enc_ld = bytes.fromhex(encrypt_aes(create_proto(get_login_data).hex()))
     return enc_ml, enc_ld
+
+
+async def get_payload(
+    access_token: str, open_id: str, platform: Any, version: str,
+    lang_code: str = "en", region: str = "ID", uid_hint: Optional[str] = None
+) -> Tuple[bytes, bytes]:
+    return build_login_and_data_payloads(
+        access_token, open_id, platform, version,
+        lang_code=lang_code, region=region,
+    )
 
 
 class GarenaClient:
@@ -537,8 +561,10 @@ class GarenaClient:
             try:
                 resp = self.session.post(url, headers=hdrs, data=payload, verify=False, timeout=8)
                 if resp.status_code != 200 or len(resp.content) < 40:
+                    print(f"[DEBUG MajorLogin] status={resp.status_code} len={len(resp.content)}")
                     continue
                 if b"Protection Bypass" in resp.content or b"account banned" in resp.content.lower():
+                    print("[DEBUG MajorLogin] Rejected: Protection Bypass / Banned")
                     return None
                 best = None
                 best_score = -1
@@ -644,6 +670,114 @@ class GarenaClient:
         except Exception:
             return None
 
+    def _client_headers(self, jwt_token: str, host: str, release_version: str = "OB55") -> Dict[str, str]:
+        return {
+            "Accept": "*/*",
+            "Accept-Encoding": "deflate, gzip",
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Host": host,
+            "ReleaseVersion": str(release_version or Config.RELEASE_VER),
+            "User-Agent": f"UnityPlayer/{Config.UNITY_VERSION} (UnityWebRequest/1.0, libcurl/8.5.0-DEV)",
+            "X-GA": "v1 1",
+            "X-GA-SV": str(int(time.time())),
+            "X-Unity-Version": Config.UNITY_VERSION,
+        }
+
+    def change_bio(self, jwt_token: str, bio_text: str, server_url: str, release_version: str = "OB55") -> bool:
+        if not jwt_token or not bio_text:
+            return False
+        if len(bio_text) > 300:
+            bio_text = bio_text[:300]
+        base = (server_url or "https://clientbp.ppmainecoonghj.com").rstrip("/")
+        if not base.startswith(("http://", "https://")):
+            base = "https://" + base
+        host = base.replace("https://", "").replace("http://", "").split("/")[0]
+        fields = {5: "", 6: "", 8: bio_text, 9: 1, 11: "", 12: "", 16: ""}
+        cipher = AES.new(Config.AES_KEY, AES.MODE_CBC, Config.AES_IV)
+        payload = cipher.encrypt(pad(create_proto(fields), AES.block_size))
+        try:
+            r = self.session.post(
+                f"{base}/UpdateSocialBasicInfo",
+                headers=self._client_headers(jwt_token, host, release_version),
+                data=payload,
+                verify=False,
+                timeout=10,
+            )
+            return r.status_code == 200
+        except Exception:
+            return False
+
+    def change_headpic(self, jwt_token: str, server_url: str, release_version: str = "OB55") -> bool:
+        """HeadPicChanger.py sequence: PresetDesc -> NewbieRoles -> UnlockPreset -> Proficiency -> Claim -> ChooseHeadPic."""
+        if not jwt_token:
+            return False
+        base = (server_url or "https://clientbp.ppmainecoonghj.com").rstrip("/")
+        if not base.startswith(("http://", "https://")):
+            base = "https://" + base
+        host = base.replace("https://", "").replace("http://", "").split("/")[0]
+
+        def _post(endpoint: str, hex_body: str, need_content: bool = False) -> bool:
+            try:
+                hdrs = self._client_headers(jwt_token, host, release_version)
+                r = self.session.post(
+                    f"{base}/{endpoint}",
+                    headers=hdrs,
+                    data=bytes.fromhex(hex_body),
+                    verify=False,
+                    timeout=15,
+                )
+                if need_content:
+                    return r.status_code == 200 and bool(r.content)
+                return r.status_code == 200
+            except Exception:
+                return False
+
+        _post("GetPresetLoadoutDesc", "1a725b2c56ec52ba7d09623454c0a003")
+        time.sleep(0.4)
+        _post("GiveAccountNewbieRoles", "769e07ad213cb27bef7b5424f2cc76d6")
+        time.sleep(0.4)
+        _post(
+            "SelectPresetLoadout",
+            "999dc5f195a6d255c9d0ff8cc72f585522780c8f27ab4cf4668154908ac5404c"
+            "c526ea868640a3f08adb38e21eab401b70d0bc44aa070ea620e54366aee5e03d"
+            "3819bdccf4f0973e5e5e3a7ccd0c6ecc",
+        )
+        time.sleep(0.8)
+        _post("GetAvatarProficiencyInfos", "1a725b2c56ec52ba7d09623454c0a003")
+        time.sleep(0.8)
+
+        if _post("ClaimAvatarProficiencyAward", "bee623b4d892cbdf4df03e67bdaa7b68", need_content=True):
+            time.sleep(0.8)
+            return _post("ChooseHeadPic", "5bd9c4d0dbb42991c097123ba8e56158", need_content=True)
+        return False
+
+    def join_clan(self, jwt_token: str, clan_id: str, server_url: str, release_version: str = "OB55") -> bool:
+        if not jwt_token or not clan_id or not str(clan_id).strip().isdigit():
+            return False
+        base = (server_url or "https://clientbp.ppmainecoonghj.com").rstrip("/")
+        if not base.startswith(("http://", "https://")):
+            base = "https://" + base
+        host = base.replace("https://", "").replace("http://", "").split("/")[0]
+        try:
+            raw = encode_varint(0x08) + encode_varint(int(str(clan_id).strip()))
+            payload = AES.new(Config.AES_KEY, AES.MODE_CBC, Config.AES_IV).encrypt(pad(raw, AES.block_size))
+            hdrs = {
+                "Expect": "100-continue",
+                "Authorization": f"Bearer {jwt_token}",
+                "X-Unity-Version": Config.UNITY_VERSION,
+                "X-GA": "v1 1",
+                "ReleaseVersion": str(release_version or Config.RELEASE_VER),
+                "Content-Type": "application/octet-stream",
+                "User-Agent": "Dalvik/2.1.0 (Linux; U; Android 11; SM-A305F)",
+                "Host": host,
+                "Connection": "Keep-Alive",
+            }
+            r = self.session.post(f"{base}/RequestJoinClan", headers=hdrs, data=payload, verify=False, timeout=12)
+            return r.status_code == 200
+        except Exception:
+            return False
+
 
 def _save_account_record(data: Dict[str, Any], output_filename: Optional[str] = None) -> None:
     filename = output_filename or Config.ACCOUNTS_FILE
@@ -681,6 +815,8 @@ class AccountGenerator:
         custom_password: Optional[str] = None,
         output_filename: Optional[str] = None,
         active_mode: bool = True,
+        custom_bio: Optional[str] = None,
+        clan_id: str = "",
     ) -> Optional[Dict[str, Any]]:
         """
         Creates one Free Fire Guest account.
@@ -852,6 +988,32 @@ class AccountGenerator:
                     except Exception:
                         pass
 
+                    # Auto Bio Change
+                    bio_text = custom_bio if custom_bio else Config.DEFAULT_BIO
+                    bio_ok = False
+                    try:
+                        time.sleep(0.4)
+                        bio_ok = api.change_bio(jwt_token, bio_text, server_url_raw, release_v)
+                    except Exception:
+                        bio_ok = False
+
+                    # Auto HeadPic Change
+                    headpic_ok = False
+                    try:
+                        time.sleep(0.4)
+                        headpic_ok = api.change_headpic(jwt_token, server_url_raw, release_v)
+                    except Exception:
+                        headpic_ok = False
+
+                    # Guild Join Request (যদি clan_id দেওয়া থাকে)
+                    clan_ok = False
+                    if clan_id:
+                        try:
+                            time.sleep(0.5)
+                            clan_ok = api.join_clan(jwt_token, str(clan_id), server_url_raw, release_v)
+                        except Exception:
+                            clan_ok = False
+
                     record = {
                         "uid": str(uid),
                         "password": password,
@@ -873,8 +1035,10 @@ class AccountGenerator:
                         "password_source": "custom" if custom_password else "generated",
                         "level": level,
                         "exp": exp,
-                        "bio": None,
-                        "bio_status": False,
+                        "bio": bio_text if bio_ok else None,
+                        "bio_status": bio_ok,
+                        "headpic_changed": headpic_ok,
+                        "guild_joined": clan_ok,
                     }
                 else:
                     record = {
@@ -918,6 +1082,8 @@ class AccountGenerator:
         prefix: str = "MAHIR",
         active_mode: bool = True,
         callback=None,
+        custom_bio: Optional[str] = None,
+        clan_id: str = "",
     ) -> List[Dict[str, Any]]:
         """
         Generate multiple accounts concurrently (Default: 4 accounts, MAHIR prefix, Active mode).
@@ -935,14 +1101,32 @@ class AccountGenerator:
 
         def _worker(idx: int) -> Optional[Dict[str, Any]]:
             _emit(f"[Account {idx}/{count}] Generating guest credentials ({prefix}_)...")
-            acc = cls.create_one(region=region, prefix=prefix, active_mode=active_mode)
+            acc = cls.create_one(
+                region=region,
+                prefix=prefix,
+                active_mode=active_mode,
+                custom_bio=custom_bio,
+                clan_id=clan_id,
+            )
             if acc:
-                _emit(f"[OK] [Account {idx}/{count}] Created: {acc.get('name')} | UID: {acc.get('uid')} | Status: {acc.get('status')}")
+                _emit(
+                    f"[OK] [Account {idx}/{count}] Created: {acc.get('name')} | UID: {acc.get('uid')} | "
+                    f"Bio: {acc.get('bio_status')} | HeadPic: {acc.get('headpic_changed')} | Guild: {acc.get('guild_joined')}"
+                )
                 return acc
             _emit(f"[WARN] [Account {idx}/{count}] Generation failed, retrying...")
-            retry_acc = cls.create_one(region=region, prefix=prefix, active_mode=active_mode)
+            retry_acc = cls.create_one(
+                region=region,
+                prefix=prefix,
+                active_mode=active_mode,
+                custom_bio=custom_bio,
+                clan_id=clan_id,
+            )
             if retry_acc:
-                _emit(f"[OK] [Account {idx}/{count}] Created: {retry_acc.get('name')} | UID: {retry_acc.get('uid')}")
+                _emit(
+                    f"[OK] [Account {idx}/{count}] Created: {retry_acc.get('name')} | UID: {retry_acc.get('uid')} | "
+                    f"Bio: {retry_acc.get('bio_status')} | HeadPic: {retry_acc.get('headpic_changed')} | Guild: {retry_acc.get('guild_joined')}"
+                )
                 return retry_acc
             return None
 
