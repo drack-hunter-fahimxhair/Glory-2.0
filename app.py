@@ -2182,7 +2182,7 @@ async def account_loop_guest(uid: str, password: str, region_override: Optional[
 
 
 # ==================== FOUR-ACCOUNT SQUAD CREATION ====================
-async def create_four_accounts(region: str, clan_id: str, count: int = 4, password_prefix: str = "JXE", owner_username: Optional[str] = None):
+async def create_four_accounts(region: str, clan_id: str, count: int = 4, password_prefix: str = "MAHIR", owner_username: Optional[str] = None):
     bot_state.creating = True
     bot_state.create_progress = []
     bot_state.create_meta = {
@@ -2224,7 +2224,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             lambda: AccountGenerator.generate_batch(
                 count=count,
                 region=region,
-                prefix="JXE",
+                prefix="MAHIR",
                 active_mode=True,
                 callback=_prog
             )
@@ -2785,7 +2785,7 @@ async def api_start_guild(request):
         "at": time.time()
     })
     save_users(users)
-    asyncio.create_task(create_four_accounts(region, guild_id, count, "JXE", owner_username=s["username"]))
+    asyncio.create_task(create_four_accounts(region, guild_id, count, "MAHIR", owner_username=s["username"]))
     return aiohttp.web.json_response({"ok": True, "credits_left": u["credits"]})
 
 
@@ -2859,7 +2859,7 @@ async def api_teams(request):
             bots_live.append({
                 "uid": str(live.get("uid") or gid),
                 "auth_uid": auid,
-                "nickname": live.get("nickname") or a.get("nickname") or f"JXE_{auid[-4:]}",
+                "nickname": live.get("nickname") or a.get("nickname") or f"MAHIR_{auid[-4:]}",
                 "status": st,
                 "is_paused": paused,
                 "active_matches": am,
