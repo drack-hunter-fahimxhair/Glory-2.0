@@ -117,6 +117,7 @@ CLAN_STATE_FILE = os.path.join(CURRENT_DIR, 'clan_state.json')
 GLORY_FILE = os.path.join(CURRENT_DIR, 'glory.json')
 TEAMS_DIR = os.path.join(CURRENT_DIR, 'teams')
 TOKEN_CACHE_TTL = 21600
+SQUAD_TOKEN_REFRESH_SECONDS = 1200.0
 START_MATCH_INTERVAL = 0.15
 NEW_MATCH_DELAY = 0.005
 MAX_CONCURRENT_MATCHES = 0
@@ -637,7 +638,7 @@ async def _get_total_match_count():
         return sum(_match_counters.values())
 
 def _new_team_state():
-    return {'peers': {}, 'known_uids': set(), 'fixed_leader': None, 'leader_uid': None, 'team_code': None, 'pk_code': None, 'searching': False, 'search_started_at': None, 'epoch': 0, 'consecutive_search_timeouts': 0, 'members': set(), 'confirmed_members': set(), 'last_accept': {}, 'ready_event': None, 'members_lock': asyncio.Lock(), 'lock': asyncio.Lock()}
+    return {'peers': {}, 'known_uids': set(), 'fixed_leader': None, 'leader_uid': None, 'team_code': None, 'pk_code': None, 'searching': False, 'search_started_at': None, 'epoch': 0, 'token_refresh_epoch': 0, 'cycle_play_started_at': None, 'consecutive_search_timeouts': 0, 'members': set(), 'confirmed_members': set(), 'last_accept': {}, 'ready_event': None, 'members_lock': asyncio.Lock(), 'lock': asyncio.Lock()}
 
 async def _trigger_squad_restart(ts: dict, reason: str='Squad restart'):
     async with ts['lock']:
@@ -654,6 +655,24 @@ async def _trigger_squad_restart(ts: dict, reason: str='Squad restart'):
             ev.set()
     await _team_member_reset(keep_leader=False, ts=ts)
     print_warning(f"[SQUAD] {reason} (cycle #{ts['epoch']})")
+
+async def _trigger_squad_token_refresh(ts: dict, reason: str='20m play cycle complete -> refreshing JWT'):
+    async with ts['lock']:
+        ts['epoch'] = int(ts.get('epoch', 0)) + 1
+        ts['token_refresh_epoch'] = int(ts.get('token_refresh_epoch', 0)) + 1
+        ts['cycle_play_started_at'] = None
+        ts['searching'] = False
+        ts['search_started_at'] = None
+        ts['team_code'] = None
+        ts['pk_code'] = None
+        ts['last_accept'] = {}
+        if ts.get('fixed_leader'):
+            ts['leader_uid'] = ts['fixed_leader']
+        ev = ts.get('ready_event')
+        if ev is not None:
+            ev.set()
+    await _team_member_reset(keep_leader=False, ts=ts)
+    print_warning(f"[SQUAD] {reason} (token_epoch #{ts['token_refresh_epoch']})")
 _team_state = _new_team_state()
 _team_states: Dict[str, dict] = {'default': _team_state}
 
@@ -766,7 +785,11 @@ def _save_token_cache(cache):
     except Exception as e:
         print_error(f'Cache save: {e}')
 
+_FORCE_RELOGIN_UIDS: set = set()
+
 def cache_get(uid):
+    if str(uid) in _FORCE_RELOGIN_UIDS:
+        return None
     cache = _load_token_cache()
     e = cache.get(str(uid))
     if e:
@@ -859,6 +882,12 @@ def cache_get(uid):
     return e
 
 def cache_set(uid, data):
+    _FORCE_RELOGIN_UIDS.discard(str(uid))
+    if isinstance(data, dict):
+        if data.get('account_id'):
+            _FORCE_RELOGIN_UIDS.discard(str(data['account_id']))
+        if data.get('auth_uid'):
+            _FORCE_RELOGIN_UIDS.discard(str(data['auth_uid']))
     cache = _load_token_cache()
     e = dict(data)
     jitter = random.uniform(-TOKEN_CACHE_TTL * 0.2, TOKEN_CACHE_TTL * 0.2)
@@ -869,6 +898,7 @@ def cache_set(uid, data):
         print_success(f'[CACHE] Saved UID {uid}')
 
 def cache_invalidate(uid):
+    _FORCE_RELOGIN_UIDS.add(str(uid))
     cache = _load_token_cache()
     if str(uid) in cache:
         del cache[str(uid)]
@@ -3234,6 +3264,24 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
     _tcp_pkt_cache = None
     _tcp_pkt_bytes = bytes.fromhex(current_token) if current_token else b''
     _last_pm_refresh = {'t': 0.0}
+    my_token_epoch = int(ts.get('token_refresh_epoch', 0))
+
+    async def _abort_and_refresh_jwt():
+        for m in play_matches:
+            if not m.done():
+                m.cancel()
+        if play_matches:
+            await asyncio.gather(*play_matches, return_exceptions=True)
+        play_matches.clear()
+        cancel_matches_for_uid(uid_str)
+        if current_account_data:
+            for _ck in (current_account_data.get('auth_uid'), current_account_data.get('account_id'), current_account_data.get('uid')):
+                if _ck:
+                    cache_invalidate(str(_ck))
+            if current_account_data.get('auth_token'):
+                cache_invalidate(f"tok_{current_account_data['auth_token'][:20]}")
+        cache_invalidate(uid_str)
+        raise ConnectionError('Cache expired')
 
     async def trigger_post_match_refresh():
         try:
@@ -3564,6 +3612,8 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                         pass
                     await asyncio.sleep(2.0)
                     continue
+                if int(ts.get('token_refresh_epoch', 0)) != my_token_epoch:
+                    await _abort_and_refresh_jwt()
                 if current_account_data:
                     fresh = None
                     lookup_uid = str(current_account_data.get('auth_uid') or current_account_data.get('uid') or '')
@@ -3720,6 +3770,12 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                             raise ConnectionError('closed')
                         recv_buf.extend(chunk)
                 while True:
+                    c_start = ts.get('cycle_play_started_at')
+                    if c_start is not None and (time.time() - float(c_start)) >= SQUAD_TOKEN_REFRESH_SECONDS:
+                        if int(ts.get('token_refresh_epoch', 0)) == my_token_epoch:
+                            await _trigger_squad_token_refresh(ts, f'Squad played {int(SQUAD_TOKEN_REFRESH_SECONDS)}s -> refreshing all JWT tokens')
+                    if int(ts.get('token_refresh_epoch', 0)) != my_token_epoch:
+                        await _abort_and_refresh_jwt()
                     if TEAM_MODE and int(ts.get('epoch', 0)) != my_epoch:
                         raise ConnectionError('Squad cycle restart')
                     play_matches[:] = [m for m in play_matches if not m.done()]
@@ -3894,6 +3950,9 @@ async def functional_battle_royale(addrs, starter_packet, account_region, client
                                     bot_state.increment_match_started()
                                 except Exception:
                                     pass
+                                async with ts['lock']:
+                                    if ts.get('cycle_play_started_at') is None:
+                                        ts['cycle_play_started_at'] = time.time()
                                 new_match = asyncio.create_task(play_game(server_ip_port, thunder, sharma, udp_key, match_code, effective, current_search_region, client_version, current_key, current_iv, match_index=match_index, on_match_complete=trigger_post_match_refresh, bot_uid=uid_str))
                                 register_match_task(uid_str, new_match)
                                 if current_account_data and current_account_data.get('auth_uid'):
